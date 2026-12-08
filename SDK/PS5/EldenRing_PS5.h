@@ -40,7 +40,10 @@ namespace ER
 	struct EnemyIns;
 	struct CharacterModules;
 	struct CSCharData;
+	struct CSCharResist;
 	struct CSCharPhysics;
+	struct CSDeathData;
+	struct CSGameSettings;
 	struct GameDataManager;
 	struct EquipmentHandles;
 	struct EquipmentIDs;
@@ -205,7 +208,7 @@ namespace ER
 		void*								pCharActionFlags;				//0x00008; candidate / PC reference
 		void*								pCharBehavScripts;				//0x00010; candidate / PC reference
 		void*								pCharTimeAct;					//0x00018; candidate / PC reference
-		void*								pCharResist;					//0x00020; candidate / PC reference
+		CSCharResist*						pCharResist;					//0x00020; candidate / PC reference
 		void*								pCharBehavior;					//0x00028; candidate / PC reference
 		void*								pCharBehaviorSync;				//0x00030; candidate / PC reference
 		void*								pCharAI;						//0x00038; candidate / PC reference
@@ -276,6 +279,40 @@ namespace ER
 	static_assert(offsetof(CSCharData, MaxStamina) == 0x168);
 	static_assert(offsetof(CSCharData, BaseMaxStamina) == 0x16C);
 
+	class CSCharResist
+	{
+		char                            	pad_0000[16];	//0x0000
+		int32_t                         	Immunity_Poison;	//0x0010 - Immunity (Poison)
+		int32_t                         	Immunity_Scarlet_Rot;	//0x0014 - Immunity (Scarlet Rot)
+		int32_t                         	Robustness_Hemorrhage;	//0x0018 - Robustness (Hemorrhage)
+		int32_t                         	Vitality_Deathblight;	//0x001C - Vitality (Deathblight)
+		int32_t                         	Robustness_Frostbite;	//0x0020 - Robustness (Frostbite)
+		int32_t                         	Focus_Sleep;	//0x0024 - Focus (Sleep)
+		int32_t                         	Focus_Madness;	//0x0028 - Focus (Madness)
+		int32_t                         	Max_Immunity_Poison;	//0x002C - Max Immunity (Poison)
+		int32_t                         	Max_Immunity_Scarlet_Rot;	//0x0030 - Max Immunity (Scarlet Rot)
+		int32_t                         	Max_Robustness_Hemorrhage;	//0x0034 - Max Robustness (Hemorrhage)
+		int32_t                         	Max_Vitality_Deathblight;	//0x0038 - Max Vitality (Deathblight)
+		int32_t                         	Max_Robustness_Frostbite;	//0x003C - Max Robustness (Frostbite)
+		int32_t                         	Max_Focus_Sleep;	//0x0040 - Max Focus (Sleep)
+		int32_t                         	Max_Focus_Madness;	//0x0044 - Max Focus (Madness)
+	};	//Size: 0x0048
+	static_assert(sizeof(CSCharResist) == 0x48);
+	static_assert(offsetof(CSCharResist, Immunity_Poison) == 0x10);
+	static_assert(offsetof(CSCharResist, Immunity_Scarlet_Rot) == 0x14);
+	static_assert(offsetof(CSCharResist, Robustness_Hemorrhage) == 0x18);
+	static_assert(offsetof(CSCharResist, Vitality_Deathblight) == 0x1C);
+	static_assert(offsetof(CSCharResist, Robustness_Frostbite) == 0x20);
+	static_assert(offsetof(CSCharResist, Focus_Sleep) == 0x24);
+	static_assert(offsetof(CSCharResist, Focus_Madness) == 0x28);
+	static_assert(offsetof(CSCharResist, Max_Immunity_Poison) == 0x2C);
+	static_assert(offsetof(CSCharResist, Max_Immunity_Scarlet_Rot) == 0x30);
+	static_assert(offsetof(CSCharResist, Max_Robustness_Hemorrhage) == 0x34);
+	static_assert(offsetof(CSCharResist, Max_Vitality_Deathblight) == 0x38);
+	static_assert(offsetof(CSCharResist, Max_Robustness_Frostbite) == 0x3C);
+	static_assert(offsetof(CSCharResist, Max_Focus_Sleep) == 0x40);
+	static_assert(offsetof(CSCharResist, Max_Focus_Madness) == 0x44);
+
 	struct CSCharPhysics
 	{
 		void**								pVTable;						//0x00000
@@ -309,7 +346,13 @@ namespace ER
 	{
 		void*								Unknown0000;					//0x00000
 		CSPlayerGameData*					pCSPlayerGameData;				//0x00008
-		char								pad_0010[144];					//0x00010
+		char                            	pad_0010[56];					//0x00010
+		CSDeathData*              			pDeathData;						//0x00048
+		char                            	pad_0050[8];					//0x00050
+		CSGameSettings*           			pGameSettings;					//0x00058
+		char                            	pad_0060[52];					//0x00060
+		int32_t                         	DeathCount;					    //0x00094 - Death Count
+		char                            	pad_0098[8];					//0x00098
 		uint32_t							PlayTime_ms;					//0x000A0
 		char								pad_00A4[124];					//0x000A4
 		int32_t								NGplus;							//0x00120; candidate / PC reference
@@ -317,6 +360,9 @@ namespace ER
 	static_assert(sizeof(GameDataManager) == 0x124);
 	static_assert(offsetof(GameDataManager, Unknown0000) == 0x0);
 	static_assert(offsetof(GameDataManager, pCSPlayerGameData) == 0x8);
+	static_assert(offsetof(GameDataManager, pDeathData) == 0x48);
+	static_assert(offsetof(GameDataManager, pGameSettings) == 0x58);
+	static_assert(offsetof(GameDataManager, DeathCount) == 0x94);
 	static_assert(offsetof(GameDataManager, PlayTime_ms) == 0xA0);
 	static_assert(offsetof(GameDataManager, NGplus) == 0x120);
 
@@ -490,6 +536,87 @@ namespace ER
 	static_assert(offsetof(WorldCharacterManager, pLocalPlayer) == 0x12128);
 	static_assert(offsetof(WorldCharacterManager, pPlayer) == 0x1F790);
 	static_assert(offsetof(WorldCharacterManager, EntArray) == 0x20528);
+	
+	class CSGameSettings
+	{
+		uint8_t                         	Camera_Speed;	//0x0000 - Camera Speed
+		uint8_t                         	Controller_Vibration;	//0x0001 - Controller Vibration
+		uint8_t                         	Brightness;	//0x0002 - Brightness
+		uint8_t                         	Sound_Type;	//0x0003 - Sound Type
+		uint8_t                         	BGM_Volume;	//0x0004 - BGM Volume
+		uint8_t                         	SE_Volume;	//0x0005 - SE Volume
+		uint8_t                         	Voice_Volume;	//0x0006 - Voice Volume
+		uint8_t                         	Display_Blood;	//0x0007 - Display Blood
+		uint8_t                         	Subtitles;	//0x0008 - Subtitles
+		uint8_t                         	HUD;	//0x0009 - HUD
+		uint8_t                         	Camera_X_Axis;	//0x000A - Camera X-Axis
+		uint8_t                         	Camera_Y_Axis;	//0x000B - Camera Y-Axis
+		uint8_t                         	Toggle_Auto_Lock_On;	//0x000C - Toggle Auto Lock-On
+		uint8_t                         	Camera_Auto_Wall_Recovery;	//0x000D - Camera Auto Wall Recovery
+		char                            	pad_000E[2];	//0x000E
+		uint8_t                         	Reset_Camera_Y_Axis;	//0x0010 - Reset Camera Y-Axis
+		uint8_t                         	Cinematic_Effects;	//0x0011 - Cinematic Effects
+		char                            	pad_0012[1];	//0x0012
+		uint8_t                         	Cross_Region_Play;	//0x0013 - Cross-Region Play
+		uint8_t                         	Voice_Chat;	//0x0014 - Voice Chat
+		uint8_t                         	Display_Player_Names;	//0x0015 - Display Player Names
+		uint8_t                         	Manual_Attack_Aiming;	//0x0016 - Manual Attack Aiming
+		uint8_t                         	Auto_Target;	//0x0017 - Auto-Target
+		uint8_t                         	Launch_Setting;	//0x0018 - Launch Setting
+		uint8_t                         	Send_Summon_Sign;	//0x0019 - Send Summon Sign
+		char                            	pad_001A[6];	//0x001A
+		uint8_t                         	Master_Volume;	//0x0020 - Master Volume
+		char                            	pad_0021[13];	//0x0021
+		uint8_t                         	Show_Tutorials;	//0x002E - Show Tutorials
+		uint8_t                         	Camera_Auto_Rotation;	//0x002F - Camera Auto Rotation
+	};	//Size: 0x0030
+	static_assert(sizeof(CSGameSettings) == 0x30, "CSGameSettings size mismatch");
+	static_assert(offsetof(CSGameSettings, Camera_Speed) == 0x0);
+	static_assert(offsetof(CSGameSettings, Controller_Vibration) == 0x1);
+	static_assert(offsetof(CSGameSettings, Brightness) == 0x2);
+	static_assert(offsetof(CSGameSettings, Sound_Type) == 0x3);
+	static_assert(offsetof(CSGameSettings, BGM_Volume) == 0x4);
+	static_assert(offsetof(CSGameSettings, SE_Volume) == 0x5);
+	static_assert(offsetof(CSGameSettings, Voice_Volume) == 0x6);
+	static_assert(offsetof(CSGameSettings, Display_Blood) == 0x7);
+	static_assert(offsetof(CSGameSettings, Subtitles) == 0x8);
+	static_assert(offsetof(CSGameSettings, HUD) == 0x9);
+	static_assert(offsetof(CSGameSettings, Camera_X_Axis) == 0xA);
+	static_assert(offsetof(CSGameSettings, Camera_Y_Axis) == 0xB);
+	static_assert(offsetof(CSGameSettings, Toggle_Auto_Lock_On) == 0xC);
+	static_assert(offsetof(CSGameSettings, Camera_Auto_Wall_Recovery) == 0xD);
+	static_assert(offsetof(CSGameSettings, Reset_Camera_Y_Axis) == 0x10);
+	static_assert(offsetof(CSGameSettings, Cinematic_Effects) == 0x11);
+	static_assert(offsetof(CSGameSettings, Cross_Region_Play) == 0x13);
+	static_assert(offsetof(CSGameSettings, Voice_Chat) == 0x14);
+	static_assert(offsetof(CSGameSettings, Display_Player_Names) == 0x15);
+	static_assert(offsetof(CSGameSettings, Manual_Attack_Aiming) == 0x16);
+	static_assert(offsetof(CSGameSettings, Auto_Target) == 0x17);
+	static_assert(offsetof(CSGameSettings, Launch_Setting) == 0x18);
+	static_assert(offsetof(CSGameSettings, Send_Summon_Sign) == 0x19);
+	static_assert(offsetof(CSGameSettings, Master_Volume) == 0x20);
+	static_assert(offsetof(CSGameSettings, Show_Tutorials) == 0x2E);
+	static_assert(offsetof(CSGameSettings, Camera_Auto_Rotation) == 0x2F);
+
+	class CSDeathData
+	{
+		float                           	X;	//0x0000 - X
+		float                           	Y;	//0x0004 - Y
+		float                           	Z;	//0x0008 - Z
+		char                            	pad_000C[40];	//0x000C
+		int32_t                         	Souls;	//0x0034 - Souls
+		int32_t                         	Map;	//0x0038 - Map
+		char                            	pad_003C[36];	//0x003C
+		int32_t                         	HeroPoint;	//0x0060 - HeroPoint
+	};	//Size: 0x0064
+	static_assert(sizeof(CSDeathData) == 0x64, "CSDeathData size mismatch");
+	static_assert(offsetof(CSDeathData, X) == 0x0);
+	static_assert(offsetof(CSDeathData, Y) == 0x4);
+	static_assert(offsetof(CSDeathData, Z) == 0x8);
+	static_assert(offsetof(CSDeathData, Souls) == 0x34);
+	static_assert(offsetof(CSDeathData, Map) == 0x38);
+	static_assert(offsetof(CSDeathData, HeroPoint) == 0x60);
+
 #pragma pack(pop)
 
 	// Native in-process access only. Call with actual mapped image base.
