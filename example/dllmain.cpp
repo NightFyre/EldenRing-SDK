@@ -74,7 +74,6 @@ void CheatThread()
 				}
 			}
 		}
-
 	}
 }
 

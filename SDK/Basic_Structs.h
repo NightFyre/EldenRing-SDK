@@ -4,13 +4,11 @@ namespace HEXINTON
 {
     struct Vector2
     {
-    public:
         float x, y;
     };
 
     struct Vector3
     {
-    public:
         float x;
         float y;
         float z;
@@ -94,8 +92,12 @@ namespace HEXINTON
 
     struct Vector4
     {
-    public:
         float x, y, z, w;
+    };
+
+    struct Matrix4x4
+    {
+        float m[4][4];
     };
 }
 #pragma pack(pop)
