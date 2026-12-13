@@ -9,6 +9,36 @@
 #pragma pack(push, 0x01)
 namespace HEXINTON
 {
+
+	// req structs
+	namespace
+	{
+		//	GXBS::GXViewVolume
+		struct GXViewVolume
+		{
+			char pad_0000[16]; //0x0000
+			Matrix4x4 view; //0x0010
+			Matrix4x4 inverseView; //0x0050
+			Matrix4x4 projection; //0x0090
+			Matrix4x4 viewProjection; //0x00D0
+			int32_t width; //0x0110
+			int32_t height; //0x0114
+		}; //Size: 0x0118
+
+		struct RenderCamerDesc
+		{
+			Matrix4x4 CameraToWorld; //0x0000
+			char pad_0040[16]; //0x0040
+			float VerticalFOVRadians; //0x0050
+			float NearClip; //0x0054
+			float FarClip; //0x0058
+			int32_t width; //0x005C
+			int32_t height; //0x0060
+			char pad_0064[8]; //0x0064
+			float AspectOverride; //0x006C
+		}; //Size: 0x0070
+	}
+
 	// Template class for obtaining globals
 	class CGlobals
 	{
@@ -17,9 +47,11 @@ namespace HEXINTON
 		static class GameDataManager**			GGameDataMan;
 		static class WorldCharacterManager**	GWorldCharMan;
 		static class WorldCharManDebugFlags**	GWorldCharManDbgFlgs;
+		static class CameraMan**				GCameraMan;
+		static class RenderMan**				GRenderMan;
 	};
 
-	//	AOB : 48 8B 05 ??	?? ?? ?? 80 B8 ?? ?? ?? ?? 0D 0F94 C0 C3
+	//	AOB : 48 8B 05 ??	?? ?? ?? 80 B8 ?? ?? ?? ?? 0D 0F94 C0 C3	// broken
 	class GameManager
 	{
 	private:	
@@ -87,8 +119,18 @@ namespace HEXINTON
 		ElementArray<class PlayerInstance*>	GetEntityArray();
 		DebugArray<class PlayerInstance*>	dbg_GetEntityArray();
 	};	//Size: 0x10F00
+
+	//	AOB : 48 8B 05 ?? ?? ?? ?? 48 85 C0 74 0F 48 39 88
+	class WorldCharManDbg
+	{
+	private:
+		char									pad_0000[8];			//0x0000
+		//	class CSWorldChrManDbgImp*				pCSWorldChrManDbgImp;	//0x0008
+
+	public:
+	};	//Size: 0x0010
 	
-	//	AOB : 80 3D ?? ?? ?? ?? 00 0F 85 ?? ?? ?? ?? 32 C0 48
+	//	AOB : 80 3D ?? ?? ?? ?? 00 0F 85 ?? ?? ?? ?? 32 C0 48 - points to first flag in WorldCharManDebugFlags ( -0x8 = WorldCharManDebug )
 	class WorldCharManDebugFlags
 	{
 	private:
@@ -118,6 +160,58 @@ namespace HEXINTON
 	public:
 
 	};	//Size: 0x0038
+
+	//	CSCameraManImp
+	//	48 8B 0D ?? ?? ?? ?? 48 85 C9 74 ?? E8 ?? ?? ?? ?? 0F 28 48 ?? 0F 29 0D
+	class CameraMan
+	{
+	private:
+		char pad_0000[8]; //0x0000
+		class CSPersCamera* pPersCamera; //0x0008
+
+	public:
+
+	}; //Size: 0x0010
+
+	//	CSRenderManImp
+	//	48 8B 1D ?? ?? ?? ?? E9 ?? ?? ?? ?? 48 83 EC ?? F3 0F 10 05
+	class RenderMan
+	{
+	private:
+		char pad_0000[16]; //0x0000
+		class CSStageRend* pStageRender; //0x0010
+
+	public:
+
+	}; //Size: 0x0018
+
+	class CSPersCamera
+	{
+	private:
+		char pad_0000[16]; //0x0000
+		Matrix4x4 CameraToWorld; //0x0010
+		float VerticalFOVRadians; //0x0050
+		float AspectRatio; //0x0054
+		float NearClip; //0x0058
+		float FarClip; //0x005C
+
+	public:
+
+	}; //Size: 0x0060
+
+	class CSStageRend
+	{
+	private:
+		char pad_0000[24]; //0x0000
+		RenderCamerDesc* pRenderCamDesc; //0x0018
+		char pad_0020[8]; //0x0020
+		class CSPersCamera* pPersCamera; //0x0028
+		char pad_0030[48]; //0x0030
+		GXViewVolume ViewVolume; //0x0060
+
+	public:
+
+	}; //Size: 0x0178
 
 	class CSPlayerGameData
 	{
